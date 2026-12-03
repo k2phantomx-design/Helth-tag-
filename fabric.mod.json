@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "healthtag",
+  "version": "${version}",
+  "name": "Health Tag",
+  "description": "Shows player health under their nametag.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "client",
+  "mixins": [
+    { "config": "healthtag.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  }
+}
