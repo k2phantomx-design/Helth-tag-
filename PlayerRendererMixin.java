@@ -1,9 +1,11 @@
 package com.example.healthtag.mixin;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.minecraft.client.render.entity.EntityRenderer;
+import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import org.spongepowered.asm.mixin.Mixin;
@@ -11,20 +13,22 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(PlayerEntityRenderer.class)
+@Mixin(EntityRenderer.class)
 public class PlayerRendererMixin {
 
-    // Reuses vanilla's "below name" line, so spacing and distance rules match the scoreboard version.
     @Inject(
-        method = "updateRenderState(Lnet/minecraft/client/network/AbstractClientPlayerEntity;Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;F)V",
+        method = "updateRenderState(Lnet/minecraft/entity/Entity;Lnet/minecraft/client/render/entity/state/EntityRenderState;F)V",
         at = @At("TAIL")
     )
-    private void healthtag$showHealth(AbstractClientPlayerEntity player, PlayerEntityRenderState state,
-                                      float tickDelta, CallbackInfo ci) {
-        if (player == MinecraftClient.getInstance().player) return;
-        if (state.scoreText != null) return; // keep the server's own below-name score if it has one
+    private void healthtag$showHealth(Entity entity, EntityRenderState state, float tickProgress, CallbackInfo ci) {
+        if (!(entity instanceof PlayerEntity)) return;
+        if (!(state instanceof PlayerEntityRenderState)) return;
+        if (state.displayName == null) return;
 
-        int hp = (int) Math.ceil(player.getHealth());
-        state.scoreText = Text.literal(hp + " ").append(Text.literal("\u2764").formatted(Formatting.RED));
+        int hp = (int) Math.ceil(((LivingEntity) entity).getHealth());
+        state.displayName = Text.empty()
+            .append(state.displayName)
+            .append(" ")
+            .append(Text.literal(hp + " \u2764").formatted(Formatting.RED));
     }
 }
